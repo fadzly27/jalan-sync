@@ -12,7 +12,7 @@ export default function SignIn({ pendingCode, onDemoSignIn }) {
     try {
       await signInWithGoogle();
     } catch (e) {
-      setError(e?.message || 'Gagal log masuk dengan Google.');
+      setError(e?.message || 'Failed to sign in with Google.');
       setLoading(false);
     }
   };
@@ -97,20 +97,20 @@ export default function SignIn({ pendingCode, onDemoSignIn }) {
         ) : (
           <div className="space-y-2.5">
             <div className="p-3 rounded-2xl bg-warn/10 text-warn text-xs">
-              <strong>Mod Pratonton (Demo):</strong> Kunci Firebase belum dimasukkan ke <code>.env</code>. Awak boleh cuba app dalam mod demo dahulu, atau masukkan konfigurasi Firebase untuk aktifkan Sign in with Google sebenar.
+              <strong>Demo Mode:</strong> Firebase keys are not configured in <code>.env</code> yet. You can preview the app in demo mode first, or add your Firebase config to enable live Google Sign-In.
             </div>
             <button
               type="button"
               onClick={onDemoSignIn}
               className="press w-full py-3.5 px-4 rounded-2xl bg-accent text-white text-[16px] font-semibold"
             >
-              Cuba Mod Demo (Tanpa Firebase)
+              Try Demo Mode
             </button>
           </div>
         )}
 
         <p className="text-[12px] text-center text-tertiary px-4">
-          Google Sign-In hanya menggunakan nama & email asas untuk kenal pasti ahli trip anda.
+          Google Sign-In only uses your name and basic email to identify trip members.
         </p>
       </div>
     </div>

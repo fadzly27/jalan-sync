@@ -46,9 +46,9 @@ export default function App() {
         const id = await joinTripByCode(user, pendingCode);
         if (cancelled) return;
         setActiveTripId(id);
-        showToast(`Berjaya sertai trip ${pendingCode}!`);
+        showToast(`Joined trip ${pendingCode}!`);
       } catch (err) {
-        if (!cancelled) showToast(err?.message || 'Kod jemputan tidak sah.');
+        if (!cancelled) showToast(err?.message || 'Invalid invite code.');
       } finally {
         if (!cancelled) {
           setPendingCode('');

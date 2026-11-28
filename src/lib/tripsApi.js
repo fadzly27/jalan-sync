@@ -148,7 +148,7 @@ export async function createTrip(user, { title, destination, start, end, localCu
 
 export async function joinTripByCode(user, rawCode) {
   const code = rawCode.trim().toUpperCase();
-  if (!code) throw new Error('Sila masukkan kod trip.');
+  if (!code) throw new Error('Please enter a trip code.');
 
   const member = {
     uid: user.uid,
@@ -159,7 +159,7 @@ export async function joinTripByCode(user, rawCode) {
   if (!isFirebaseConfigured) {
     const list = readDemoTrips();
     const trip = list.find((t) => t.inviteCode === code && t.inviteOpen);
-    if (!trip) throw new Error('Kod trip tidak dijumpai atau jemputan telah ditutup.');
+    if (!trip) throw new Error('Trip code not found or invites are closed.');
     if (!trip.memberIds.includes(user.uid)) {
       trip.memberIds.push(user.uid);
       trip.members.push(member);
@@ -175,7 +175,7 @@ export async function joinTripByCode(user, rawCode) {
   );
   const snap = await getDocs(q);
   if (snap.empty) {
-    throw new Error('Kod trip tidak dijumpai atau jemputan telah ditutup oleh host.');
+    throw new Error('Trip code not found or invites were closed by the host.');
   }
 
   const found = snap.docs[0];

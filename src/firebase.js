@@ -38,7 +38,7 @@ export { auth, db, googleProvider };
 
 export async function signInWithGoogle() {
   if (!auth || !googleProvider) {
-    throw new Error('Firebase belum dikonfigurasi.');
+    throw new Error('Firebase is not configured yet.');
   }
   try {
     return await signInWithPopup(auth, googleProvider);

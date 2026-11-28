@@ -37,10 +37,10 @@ export default function TripsHome({ user, dark, onToggleDark, onSignOut, onOpenT
       setCreateOpen(false);
       setTitle('');
       setDestination('');
-      onToast('Trip dicipta!');
+      onToast('Trip created!');
       onOpenTrip(id);
     } catch (err) {
-      onToast(err?.message || 'Gagal cipta trip');
+      onToast(err?.message || 'Failed to create trip');
     } finally {
       setBusy(false);
     }
@@ -54,10 +54,10 @@ export default function TripsHome({ user, dark, onToggleDark, onSignOut, onOpenT
       const id = await joinTripByCode(user, joinCode);
       setJoinOpen(false);
       setJoinCode('');
-      onToast('Berjaya sertai trip!');
+      onToast('Joined trip!');
       onOpenTrip(id);
     } catch (err) {
-      onToast(err?.message || 'Kod trip tidak sah');
+      onToast(err?.message || 'Invalid trip code');
     } finally {
       setBusy(false);
     }
@@ -67,7 +67,7 @@ export default function TripsHome({ user, dark, onToggleDark, onSignOut, onOpenT
     const cleanUrl = window.location.origin + window.location.pathname;
     try {
       await navigator.clipboard.writeText(cleanUrl);
-      onToast('Link app disalin (tanpa trip anda)!');
+      onToast('App link copied (without your trips)!');
     } catch {
       onToast(cleanUrl);
     }
@@ -86,7 +86,7 @@ export default function TripsHome({ user, dark, onToggleDark, onSignOut, onOpenT
             type="button"
             onClick={shareAppOnly}
             className="press h-10 px-3 rounded-full bg-card flex items-center gap-1.5 text-xs font-semibold text-accent"
-            title="Kongsi link app sahaja (tanpa trip anda)"
+            title="Share app link only (without your trips)"
           >
             <Share2 size={15} /> Share App
           </button>
@@ -102,7 +102,7 @@ export default function TripsHome({ user, dark, onToggleDark, onSignOut, onOpenT
             type="button"
             onClick={onSignOut}
             className="press h-10 w-10 rounded-full bg-card flex items-center justify-center text-tertiary"
-            title="Log keluar"
+            title="Sign out"
           >
             <LogOut size={18} />
           </button>
@@ -130,9 +130,9 @@ export default function TripsHome({ user, dark, onToggleDark, onSignOut, onOpenT
       {/* Trips List */}
       {trips.length === 0 ? (
         <div className="bg-card rounded-card p-8 text-center space-y-2">
-          <div className="text-[17px] font-semibold">Tiada trip lagi</div>
+          <div className="text-[17px] font-semibold">No trips yet</div>
           <p className="text-[14px] text-tertiary">
-            Tekan <strong>New Trip</strong> untuk mula merancang, atau tekan <strong>Join Code</strong> untuk sertai trip kawan anda.
+            Tap <strong>New Trip</strong> to start planning, or tap <strong>Join Code</strong> to join a friend&apos;s trip.
           </p>
         </div>
       ) : (
@@ -267,7 +267,7 @@ export default function TripsHome({ user, dark, onToggleDark, onSignOut, onOpenT
       <BottomSheet open={joinOpen} onClose={() => setJoinOpen(false)} title="Join a Trip">
         <form onSubmit={handleJoin} className="space-y-3">
           <p className="text-[14px] text-tertiary">
-            Masukkan kod trip (contoh <span className="font-mono font-semibold text-label">BKK4829</span>) yang dikongsi oleh host trip.
+            Enter the trip code (e.g. <span className="font-mono font-semibold text-label">BKK4829</span>) shared by the trip host.
           </p>
           <input
             required

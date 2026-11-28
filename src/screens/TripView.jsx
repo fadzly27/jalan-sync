@@ -161,7 +161,7 @@ export default function TripView({ tripId, user, onBack, onToast }) {
     setPTitle('');
     setPPlace('');
     setPlanOpen(false);
-    onToast('Aktiviti ditambah & disync!');
+    onToast('Plan added & synced!');
   };
 
   const removePlan = async (id) => {
@@ -210,7 +210,7 @@ export default function TripView({ tripId, user, onBack, onToast }) {
     setETitle('');
     setEAmt('');
     setExpOpen(null);
-    onToast('Perbelanjaan disimpan!');
+    onToast('Expense saved!');
   };
 
   const addPackItem = async (e) => {
@@ -248,14 +248,14 @@ export default function TripView({ tripId, user, onBack, onToast }) {
     setDRef('');
     setDNotes('');
     setDocOpen(false);
-    onToast('Info tempahan ditambah!');
+    onToast('Booking added!');
   };
 
   const shareSettlementWhatsApp = () => {
     const lines = [`*${trip.title} — Settlement Summary*`];
-    if (!settlements.length) lines.push('Semua hutang selesai! 🎉');
+    if (!settlements.length) lines.push('All settled up! 🎉');
     else settlements.forEach((s) => lines.push(`• ${s.fromName} → ${s.toName}: ${fmtMoney(s.amountMYR, 'MYR')}`));
-    copyText(lines.join('\n'), 'Ringkasan hutang disalin untuk WhatsApp!');
+    copyText(lines.join('\n'), 'Settlement summary copied for WhatsApp!');
   };
 
   const dayPlans = (trip.plans || [])
@@ -554,7 +554,7 @@ export default function TripView({ tripId, user, onBack, onToast }) {
             </div>
             {(trip.docs || []).length === 0 ? (
               <div className="bg-card rounded-card p-8 text-center text-sm text-tertiary">
-                Simpan nombor flight, alamat hotel, atau rujukan tiket di sini supaya semua ahli mudah rujuk.
+                Save flight numbers, hotel addresses, or ticket references here so everyone can access them.
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -629,7 +629,7 @@ export default function TripView({ tripId, user, onBack, onToast }) {
 
                 <div className="bg-card rounded-card overflow-hidden">
                   {(priv.expenses || []).length === 0 ? (
-                    <div className="p-6 text-center text-sm text-tertiary">Belum ada belanja peribadi.</div>
+                    <div className="p-6 text-center text-sm text-tertiary">No personal expenses yet.</div>
                   ) : (
                     (priv.expenses || []).map((e, i, arr) => (
                       <div
@@ -677,7 +677,7 @@ export default function TripView({ tripId, user, onBack, onToast }) {
 
                 <div className="bg-card rounded-card overflow-hidden">
                   {(trip.groupExpenses || []).length === 0 ? (
-                    <div className="p-6 text-center text-sm text-tertiary">Belum ada belanja kumpulan.</div>
+                    <div className="p-6 text-center text-sm text-tertiary">No group expenses yet.</div>
                   ) : (
                     (trip.groupExpenses || []).map((e, i, arr) => (
                       <div
@@ -704,11 +704,11 @@ export default function TripView({ tripId, user, onBack, onToast }) {
               <div className="bg-card rounded-card p-4 space-y-3">
                 <div>
                   <div className="text-[16px] font-semibold">Auto-Settle Balances</div>
-                  <div className="text-xs text-tertiary">Dikira automatik daripada semua belanja Group fund.</div>
+                  <div className="text-xs text-tertiary">Automatically calculated from all shared Group fund expenses.</div>
                 </div>
                 {settlements.length === 0 ? (
                   <div className="p-4 rounded-2xl bg-bg text-sm text-ok font-medium text-center">
-                    Semua hutang telah selesai! 🎉
+                    All settled up! 🎉
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -766,14 +766,14 @@ export default function TripView({ tripId, user, onBack, onToast }) {
           <div className="flex gap-2 pt-2">
             <button
               type="button"
-              onClick={() => copyText(trip.inviteCode, 'Kod trip disalin!')}
+              onClick={() => copyText(trip.inviteCode, 'Trip code copied!')}
               className="press flex-1 py-2.5 rounded-xl bg-bg text-sm font-semibold flex items-center justify-center gap-1.5"
             >
               <Copy size={15} /> Copy Code
             </button>
             <button
               type="button"
-              onClick={() => copyText(inviteLink, 'Link jemputan trip disalin!')}
+              onClick={() => copyText(inviteLink, 'Trip invite link copied!')}
               className="press flex-1 py-2.5 rounded-xl bg-accent text-white text-sm font-semibold flex items-center justify-center gap-1.5"
             >
               <Share2 size={15} /> Copy Link
@@ -801,7 +801,7 @@ export default function TripView({ tripId, user, onBack, onToast }) {
               type="button"
               onClick={async () => {
                 await updateTrip(trip.id, { inviteOpen: !trip.inviteOpen });
-                onToast(trip.inviteOpen ? 'Jemputan dikunci.' : 'Jemputan dibuka semula.');
+                onToast(trip.inviteOpen ? 'Invite code locked.' : 'Invite code re-opened.');
               }}
               className="press w-full py-3 rounded-xl bg-card text-sm font-semibold flex items-center justify-center gap-2"
             >
@@ -811,7 +811,7 @@ export default function TripView({ tripId, user, onBack, onToast }) {
             <button
               type="button"
               onClick={async () => {
-                if (!window.confirm('Padam trip ini untuk semua ahli?')) return;
+                if (!window.confirm('Delete this trip for all members?')) return;
                 await deleteTrip(trip.id);
                 setInviteOpen(false);
                 onBack();
