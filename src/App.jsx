@@ -1,113 +1,96 @@
-import React, { useEffect, useState } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
-import { auth, isFirebaseConfigured, signOutUser } from './firebase';
-import { joinTripByCode } from './lib/tripsApi';
-import SignIn from './screens/SignIn';
-import TripsHome from './screens/TripsHome';
-import TripView from './screens/TripView';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useStore } from './store.jsx';
+import { Toaster, toast } from './ui.jsx';
+import SignIn from './screens/SignIn.jsx';
+import Home from './screens/Home.jsx';
+import Settings from './screens/Settings.jsx';
+import Trip from './screens/Trip.jsx';
+
+const NavCtx = createContext(null);
+export const useNav = () => useContext(NavCtx);
+
+function useTheme(appearance) {
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const dark = appearance === 'dark' || (appearance === 'system' && mq.matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#000000' : '#C81E63'));
+    };
+    apply();
+    mq.addEventListener?.('change', apply);
+    return () => mq.removeEventListener?.('change', apply);
+  }, [appearance]);
+}
 
 export default function App() {
-  const [user, setUser] = useState(null);
-  const [authReady, setAuthReady] = useState(!isFirebaseConfigured);
-  const [activeTripId, setActiveTripId] = useState(null);
-  const [toastMsg, setToastMsg] = useState('');
-  const [dark, setDark] = useState(() => localStorage.getItem('jalan_sync_dark') === '1');
-
+  const { user, authReady, ready, settings, joinTripByCode } = useStore();
+  const [stack, setStack] = useState([{ name: 'home' }]);
+  const [dir, setDir] = useState('none');
   const [pendingCode, setPendingCode] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return (params.get('join') || '').trim().toUpperCase();
   });
 
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    localStorage.setItem('jalan_sync_dark', dark ? '1' : '0');
-  }, [dark]);
+  useTheme(settings.appearance);
+
+  const push = useCallback((screen) => {
+    setDir('push');
+    setStack((s) => [...s, screen]);
+    history.pushState({ depth: Date.now() }, '');
+  }, []);
+  const pop = useCallback(() => {
+    if (history.state?.depth) history.back();
+    else { setDir('pop'); setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)); }
+  }, []);
+  const replaceTop = useCallback((patch) => setStack((s) => [...s.slice(0, -1), { ...s[s.length - 1], ...patch }]), []);
 
   useEffect(() => {
-    if (!isFirebaseConfigured || !auth) return;
-    return onAuthStateChanged(auth, (u) => {
-      setUser(u);
-      setAuthReady(true);
-    });
+    const onPop = () => { setDir('pop'); setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)); };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const showToast = (msg) => {
-    setToastMsg(msg);
-    clearTimeout(window.__jToast);
-    window.__jToast = setTimeout(() => setToastMsg(''), 2600);
-  };
-
-  // Auto-join trip jika datang dari link ?join=CODE selepas login Google
+  // Auto-join trip from ?join=CODE link after Google Sign-In
   useEffect(() => {
     if (!user || !pendingCode) return;
     let cancelled = false;
     (async () => {
       try {
-        const id = await joinTripByCode(user, pendingCode);
+        const id = await joinTripByCode(pendingCode);
         if (cancelled) return;
-        setActiveTripId(id);
-        showToast(`Joined trip ${pendingCode}!`);
-      } catch (err) {
-        if (!cancelled) showToast(err?.message || 'Invalid invite code.');
+        toast(`Joined trip ${pendingCode}`);
+        push({ name: 'trip', id, tab: 'overview' });
+      } catch (e) {
+        if (!cancelled) toast(e?.message || 'Invalid trip code');
       } finally {
         if (!cancelled) {
           setPendingCode('');
-          const cleanUrl = window.location.origin + window.location.pathname;
-          window.history.replaceState({}, '', cleanUrl);
+          const clean = window.location.origin + window.location.pathname;
+          window.history.replaceState({}, '', clean);
         }
       }
     })();
-    return () => {
-      cancelled = true;
-    };
-  }, [user, pendingCode]);
+    return () => { cancelled = true; };
+  }, [user, pendingCode, joinTripByCode, push]);
 
-  const handleDemoSignIn = () => {
-    setUser({
-      uid: 'demo_fadzly',
-      displayName: 'Fadzly',
-      email: 'demo@jalan-sync.local',
-      photoURL: '',
-    });
-  };
+  useEffect(() => { window.scrollTo(0, 0); }, [stack.length]);
 
-  const handleSignOut = async () => {
-    if (isFirebaseConfigured) await signOutUser();
-    setUser(null);
-    setActiveTripId(null);
-  };
+  if (!ready || !authReady) return <div className="min-h-full bg-bg" />;
+  if (!user) return <SignIn pendingCode={pendingCode} />;
+
+  const top = stack[stack.length - 1];
+  const key = `${stack.length}-${top.name}-${top.id || ''}`;
+  const anim = dir === 'push' ? 'anim-push' : dir === 'pop' ? 'anim-pop' : '';
 
   return (
-    <div className="min-h-full bg-bg text-label">
-      {toastMsg && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#1C1C1E] text-white text-xs font-semibold shadow-lg">
-          {toastMsg}
-        </div>
-      )}
-
-      {!authReady ? (
-        <div className="min-h-full flex items-center justify-center text-sm text-tertiary">
-          Loading Jalan Sync…
-        </div>
-      ) : !user ? (
-        <SignIn pendingCode={pendingCode} onDemoSignIn={handleDemoSignIn} />
-      ) : activeTripId ? (
-        <TripView
-          tripId={activeTripId}
-          user={user}
-          onBack={() => setActiveTripId(null)}
-          onToast={showToast}
-        />
-      ) : (
-        <TripsHome
-          user={user}
-          dark={dark}
-          onToggleDark={() => setDark((d) => !d)}
-          onSignOut={handleSignOut}
-          onOpenTrip={(id) => setActiveTripId(id)}
-          onToast={showToast}
-        />
-      )}
-    </div>
+    <NavCtx.Provider value={{ push, pop, replaceTop, top }}>
+      <div key={key} className={`min-h-full bg-bg ${anim}`}>
+        {top.name === 'home' && <Home />}
+        {top.name === 'settings' && <Settings />}
+        {top.name === 'trip' && <Trip id={top.id} tab={top.tab || 'overview'} />}
+      </div>
+      <Toaster />
+    </NavCtx.Provider>
   );
 }

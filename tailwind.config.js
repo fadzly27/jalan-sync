@@ -24,6 +24,9 @@ export default {
         sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
       },
       borderRadius: { card: '20px' },
+      fontSize: {
+        large: ['34px', { lineHeight: '41px', letterSpacing: '0.01em', fontWeight: '700' }],
+      },
     },
   },
   plugins: [],
