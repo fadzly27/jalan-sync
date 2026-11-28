@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 242 242 247;
+  --card: 255 255 255;
+  --card2: 229 229 234;
+  --label: 0 0 0;
+  --secondary: 60 60 67;
+  --tertiary: 108 108 112;
+  --sep: 198 198 200;
+  --fill: 118 118 128;
+  --accent: 200 30 99;
+  --accent-press: 157 23 77;
+  --accent-ink: 157 23 77;
+  --accent-soft: #FDEBF2;
+  --hero: #A3195B;
+  --hero-sub: #FCE4EE;
+  --spent-bar: #F472B6;
+  --ok: 36 166 72;
+  --warn: 230 126 0;
+  --danger: 200 40 32;
+  --ok-ink: 30 123 52;
+  --warn-ink: 179 86 0;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: 0 0 0;
+  --card: 28 28 30;
+  --card2: 44 44 46;
+  --label: 255 255 255;
+  --secondary: 235 235 245;
+  --tertiary: 152 152 159;
+  --sep: 56 56 58;
+  --fill: 118 118 128;
+  --accent: 255 92 147;
+  --accent-press: 230 70 125;
+  --accent-ink: 255 92 147;
+  --accent-soft: rgba(255, 92, 147, 0.16);
+  --ok: 48 209 88;
+  --warn: 255 159 10;
+  --danger: 255 69 58;
+  --ok-ink: 48 209 88;
+  --warn-ink: 255 159 10;
+  color-scheme: dark;
+}
+
+.bg-accent-soft { background-color: var(--accent-soft); }
+.text-accent-ink { color: rgb(var(--accent-ink)); }
+.bg-hero { background-color: var(--hero); }
+.text-hero-sub { color: var(--hero-sub); }
+.bg-spent { background-color: var(--spent-bar); }
+.text-ok { color: rgb(var(--ok-ink)); }
+.text-warn { color: rgb(var(--warn-ink)); }
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-bg text-label font-sans antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+button { -webkit-user-select: none; user-select: none; }
+input, textarea, select { font-size: 16px; }
+
+.pt-safe { padding-top: env(safe-area-inset-top); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.pb-tabbar { padding-bottom: calc(env(safe-area-inset-bottom) + 92px); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.hairline { border-color: rgb(var(--sep) / 0.6); }
+
+.blurbar {
+  background: rgb(var(--card) / 0.85);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.dark .blurbar { background: rgb(22 22 24 / 0.85); }
+
+.press { transition: transform 120ms ease, opacity 120ms ease; }
+.press:active { transform: scale(0.97); opacity: 0.85; }
